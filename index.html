@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DB TopUp</title>
+    <meta http-equiv="refresh" content="3; url=https://mdhasenmdhasen9080-afk.github.io/Top-up-App-/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --fg: #f5f5f7;
+            --accent: #00d4aa;
+            --accent-secondary: #0088ff;
+            --accent-glow: rgba(0, 212, 170, 0.25);
+            --card-bg: rgba(255, 255, 255, 0.03);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .background {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: 
+                radial-gradient(ellipse 100% 60% at 50% -30%, rgba(0, 212, 170, 0.1), transparent),
+                radial-gradient(ellipse 80% 50% at 100% 100%, rgba(0, 136, 255, 0.06), transparent),
+                radial-gradient(ellipse 60% 40% at 0% 80%, rgba(0, 212, 170, 0.04), transparent),
+                var(--bg);
+        }
+
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 1;
+            mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 70%);
+        }
+
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .glow-orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-glow);
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: orbPulse 6s ease-in-out infinite;
+        }
+
+        .glow-orb-2 {
+            width: 250px;
+            height: 250px;
+            background: rgba(0, 136, 255, 0.15);
+            bottom: 20%;
+            right: 10%;
+            animation: orbPulse 8s ease-in-out infinite reverse;
+        }
+
+        @keyframes orbPulse {
+            0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.6; transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        .main-content {
+            position: relative;
+            z-index: 10;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .container {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo-section {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logo-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: logoEnter 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        @keyframes logoEnter {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .logo {
+            width: 130px;
+            height: 130px;
+            border-radius: 28px;
+            object-fit: cover;
+            box-shadow: 
+                0 0 0 1px rgba(255,255,255,0.06),
+                0 30px 60px -20px rgba(0, 0, 0, 0.7),
+                0 0 80px -20px var(--accent-glow);
+            position: relative;
+            z-index: 5;
+        }
+
+        .breathing-ring {
+            position: absolute;
+            width: 170px;
+            height: 170px;
+            border: 1.5px solid var(--accent);
+            border-radius: 36px;
+            opacity: 0;
+            animation: breathe 3s ease-out infinite;
+        }
+
+        .breathing-ring:nth-child(2) { animation-delay: 1s; }
+        .breathing-ring:nth-child(3) { animation-delay: 2s; }
+
+        @keyframes breathe {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.7); opacity: 0; }
+        }
+
+        .app-name {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--fg);
+            animation: nameEnter 1s 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        @keyframes nameEnter {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loading Animation */
+        .loader-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.2rem;
+            animation: loaderEnter 0.8s 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        @keyframes loaderEnter {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .spinner-wrapper {
+            position: relative;
+            width: 50px;
+            height: 50px;
+        }
+
+        .spinner {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+        }
+
+        .spinner::before {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--accent);
+            border-right-color: var(--accent-secondary);
+        }
+
+        .spinner:nth-child(2) { animation-delay: -0.5s; }
+        .spinner:nth-child(2)::before {
+            inset: 10px;
+            border-top-color: var(--accent-secondary);
+            border-right-color: var(--accent);
+            animation: spinReverse 1.5s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes spinReverse { to { transform: rotate(-360deg); } }
+
+        .loader-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .loader-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: dotPulse 1.4s ease-in-out infinite;
+        }
+
+        .loader-dot:nth-child(1) { animation-delay: 0s; }
+        .loader-dot:nth-child(2) { animation-delay: 0.2s; }
+        .loader-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes dotPulse {
+            0%, 80%, 100% { 
+                transform: scale(0.6); 
+                opacity: 0.4;
+                background: var(--accent);
+            }
+            40% { 
+                transform: scale(1); 
+                opacity: 1;
+                background: var(--accent-secondary);
+            }
+        }
+
+        .progress-bar-container {
+            width: 160px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+            border-radius: 10px;
+            animation: progress 3s ease-out forwards;
+        }
+
+        @keyframes progress {
+            0% { width: 0%; }
+            30% { width: 40%; }
+            60% { width: 70%; }
+            100% { width: 100%; }
+        }
+
+        /* Developer Credit */
+        .developer-credit {
+            position: relative;
+            z-index: 10;
+            padding: 2rem;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            animation: creditEnter 1s 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        @keyframes creditEnter {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .credit-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 50px;
+            text-decoration: none;
+            color: var(--fg);
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .credit-link::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: -1;
+        }
+
+        .credit-link:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+            box-shadow: 
+                0 15px 40px -10px rgba(0, 212, 170, 0.3),
+                0 0 0 1px var(--accent);
+        }
+
+        .credit-link:hover::before {
+            opacity: 0.1;
+        }
+
+        .credit-link:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--accent);
+        }
+
+        .credit-label {
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 400;
+        }
+
+        .credit-name {
+            color: var(--accent);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .credit-name::after {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: statusPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 0.5; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        .telegram-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--accent);
+            transition: transform 0.3s ease;
+        }
+
+        .credit-link:hover .telegram-icon {
+            transform: translateX(3px) rotate(-10deg);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .logo-wrapper,
+            .app-name,
+            .loader-container,
+            .developer-credit {
+                opacity: 1;
+                transform: none;
+                animation: none;
+            }
+            .breathing-ring,
+            .spinner,
+            .loader-dot,
+            .progress-bar {
+                animation: none;
+            }
+            .progress-bar { width: 100%; }
+            .breathing-ring { opacity: 0; }
+        }
+
+        @media (max-width: 480px) {
+            .logo { width: 110px; height: 110px; border-radius: 24px; }
+            .breathing-ring { width: 145px; height: 145px; border-radius: 30px; }
+            .app-name { font-size: 1.8rem; }
+            .credit-link { padding: 12px 22px; font-size: 0.88rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    <div class="grid-overlay"></div>
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="logo-section">
+                <div class="logo-wrapper">
+                    <div class="breathing-ring"></div>
+                    <div class="breathing-ring"></div>
+                    <div class="breathing-ring"></div>
+                    <img src="https://i.postimg.cc/FRNFNxP1/IMG-20260602-101902.jpg" alt="Easy TopUp Logo" class="logo">
+                </div>
+                <h1 class="app-name">DB TOPUP</h1>
+            </div>
+
+            <div class="loader-container">
+                <div class="spinner-wrapper">
+                    <div class="spinner"></div>
+                    <div class="spinner"></div>
+                </div>
+                <div class="loader-dots">
+                    <div class="loader-dot"></div>
+                    <div class="loader-dot"></div>
+                    <div class="loader-dot"></div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="developer-credit">
+        <a href="https://t.me/nstopup_01" target="_blank" rel="noopener noreferrer" class="credit-link" aria-label="Developer NS.NIROV on Telegram">
+            <span class="credit-label">Developed by</span>
+            <span class="credit-name">Shihab </span>
+            <svg class="telegram-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 2L11 13"></path>
+                <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+            </svg>
+        </a>
+    </footer>
+
+    <script>
+        setTimeout(function() {
+            window.location.href = 'https://mdhasenmdhasen9080-afk.github.io/Top-up-App-/';
+        }, 1500);
+    </script>
+</body>
+</html>
